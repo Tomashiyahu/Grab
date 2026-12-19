@@ -63,8 +63,9 @@ def decode_link(raw):
         raw = urllib.parse.unquote(raw).strip()
     try:
         txt = base64.b64decode(raw + "=" * (-len(raw) % 4)).decode("utf-8").strip()
-        if txt.lower().startswith(("http://", "https://")):
-            return txt
+        m = re.search(r"https?://\S+", txt)
+        if m:
+            return m.group(0)
     except Exception:
         pass
     found = re.search(r"https?://\S+", urllib.parse.unquote(raw))
@@ -106,7 +107,7 @@ def main():
     mode = "audio" if "audio" in choice else ("max" if "max" in choice else "best")
     url = decode_link(" ".join(sys.argv[2:]))
     if not url.lower().startswith(("http://", "https://")):
-        return fail("That is not a web link: " + url[:120])
+        return fail("No link was received. Share a video to Grab, or copy its link first. (" + url[:80] + ")")
 
     try:
         import yt_dlp  # noqa

@@ -65,11 +65,8 @@ acts = [
  EXIT,
  end(G["err"]),
  # --- phase 1: a link was shared ---
- A("is.workflow.actions.detect.link", {"UUID": I["link"], "WFInput": att(EXT)}),
- A("is.workflow.actions.getitemfromlist", {"UUID": I["first"], "WFItemSpecifier": "First Item",
-   "WFInput": att(out(I["link"], "URLs"))}),
  A("is.workflow.actions.base64encode", {"UUID": I["b64"], "WFEncodeMode": "Encode",
-   "WFBase64LineBreakMode": "None", "WFInput": att(out(I["first"], "Item from List"))}),
+   "WFBase64LineBreakMode": "None", "WFInput": att(EXT_TEXT)}),
  A("is.workflow.actions.dictionary", {"UUID": I["dict"], "WFItems": {"Value": {"WFDictionaryFieldValueItems": [
    {"WFItemType": 0, "WFKey": txt(k), "WFValue": txt(v)} for k, v in MENU]}, "WFSerializationType": "WFDictionaryFieldValue"}}),
  A("is.workflow.actions.choosefromlist", {"UUID": I["choose"], "WFChooseFromListActionPrompt": "Grab",
