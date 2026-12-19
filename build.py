@@ -18,10 +18,12 @@ def att(v): return {"Value": v, "WFSerializationType": "WFTextTokenAttachment"}
 def A(i, p): return {"WFWorkflowActionIdentifier": i, "WFWorkflowActionParameters": p}
 def txt(s): return {"Value": {"string": s}, "WFSerializationType": "WFTextTokenString"}
 EXT = {"Type": "ExtensionInput"}
+EXT_TEXT = {"Type": "ExtensionInput", "Aggrandizements": [
+    {"Type": "WFCoercionVariableAggrandizement", "CoercionItemClass": "WFStringContentItem"}]}
 
 def if_contains(g, needle):
     return A("is.workflow.actions.conditional", {"GroupingIdentifier": g, "WFControlFlowMode": 0, "WFCondition": 99,
-        "WFConditionalActionString": needle, "WFInput": {"Type": "Variable", "Variable": att(EXT)}})
+        "WFConditionalActionString": needle, "WFInput": {"Type": "Variable", "Variable": att(EXT_TEXT)}})
 def end(g): return A("is.workflow.actions.conditional", {"GroupingIdentifier": g, "WFControlFlowMode": 2, "UUID": u()})
 def get_file(uid):
     return A("AsheKube.app.a-Shell.GetFileIntent", {"UUID": uid, "ShowWhenRun": False,
@@ -82,7 +84,7 @@ acts = [
 ]
 wf = {"WFWorkflowClientVersion": "4407", "WFWorkflowMinimumClientVersion": 900, "WFWorkflowMinimumClientVersionString": "900",
  "WFWorkflowHasOutputFallback": False, "WFWorkflowHasShortcutInputVariables": True,
- "WFWorkflowIcon": {"WFWorkflowIconGlyphNumber": 61528, "WFWorkflowIconStartColor": 4282601983},
+ "WFWorkflowIcon": {"WFWorkflowIconGlyphNumber": 61440, "WFWorkflowIconStartColor": 4282601983},
  "WFWorkflowImportQuestions": [], "WFQuickActionSurfaces": [],
  "WFWorkflowInputContentItemClasses": ["WFURLContentItem", "WFStringContentItem"],
  "WFWorkflowOutputContentItemClasses": [],
