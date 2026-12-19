@@ -83,7 +83,8 @@ def progress(d):
 def is_apple_friendly(info):
     codecs = [(f.get("vcodec") or "").lower() for f in (info.get("requested_formats") or [info])]
     codecs = [c for c in codecs if c and c != "none"]
-    return bool(codecs) and all(c.startswith(("avc", "h264", "hvc", "hev", "h265")) for c in codecs)
+    # Unknown codec (common on Facebook/Instagram) = assume H.264, which they serve.
+    return all(not c.startswith(("vp", "av01", "av1")) for c in codecs)
 
 
 def safe_name(title):
