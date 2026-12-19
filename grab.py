@@ -52,7 +52,7 @@ def decode_link(raw):
     if raw.lower().startswith(("http://", "https://")):
         return raw
     if "%3a" in raw.lower():
-        return urllib.parse.unquote(raw).strip()
+        raw = urllib.parse.unquote(raw).strip()
     try:
         txt = base64.b64decode(raw + "=" * (-len(raw) % 4)).decode("utf-8").strip()
         if txt.lower().startswith(("http://", "https://")):
