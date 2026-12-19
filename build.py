@@ -33,11 +33,12 @@ def notify(body):
         "WFNotificationActionBody": body, "WFNotificationActionSound": True})
 EXIT = A("is.workflow.actions.exit", {})
 def back_to_source():
-    """Read the original link and open it, which returns to the same post in its app."""
-    uid = u()
-    return [A("AsheKube.app.a-Shell.ExecuteCommandIntent", {"UUID": uid, "ShowWhenRun": False, "keepGoing": True,
-                "openWindow": "close", "command": "cat grab/source.txt"}),
-            A("is.workflow.actions.openurl", {"WFInput": att(out(uid, "output")), "ShowWhenRun": False})]
+    """Read the original link (via a-Shell Get File) and open it, returning to the same post."""
+    f, t = u(), u()
+    return [A("AsheKube.app.a-Shell.GetFileIntent", {"UUID": f, "ShowWhenRun": False,
+                "fileName": "grab/source.txt", "errorIfNotFound": False, "copyFile": True}),
+            A("is.workflow.actions.detect.text", {"UUID": t, "WFInput": att(out(f, "File"))}),
+            A("is.workflow.actions.openurl", {"WFInput": att(out(t, "Text")), "ShowWhenRun": False})]
 
 G = {k: u() for k in "photos files err".split()}
 I = {k: u() for k in "fp ff link first b64 dict choose mode cmd".split()}
