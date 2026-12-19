@@ -1,0 +1,42 @@
+name: Build, sign and publish Grab
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the shortcut
+        run: python3 build.py
+      - name: Sign the shortcut
+        run: |
+          mkdir -p public
+          shortcuts sign --mode anyone --input build/Grab-unsigned.shortcut --output public/Grab.shortcut
+          ls -la public
+      - name: Add install page
+        run: cp site/index.html public/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
