@@ -16,12 +16,12 @@ STAMP = os.path.join(os.environ.get("HOME", BASE), "Documents", ".grab_last_upda
 
 
 def result(line):
-    """Save the result and hand it to the "Grab Save" shortcut."""
+    """Save the result and hand it back to the "Grab" shortcut (it saves the file)."""
     os.makedirs(OUT, exist_ok=True)
     line = line.replace("\n", " ").strip()
     with open(os.path.join(OUT, "path.txt"), "w", encoding="utf-8") as f:
         f.write(line)
-    url = ("shortcuts://run-shortcut?name=" + urllib.parse.quote("Grab Save") +
+    url = ("shortcuts://run-shortcut?name=" + urllib.parse.quote("Grab") +
            "&input=text&text=" + urllib.parse.quote(line, safe=""))
     try:
         subprocess.run("open " + url)
@@ -31,7 +31,7 @@ def result(line):
 
 def fail(msg):
     print("\nERROR: " + msg)
-    result("ERROR: " + msg[:300])
+    result("GRAB-ERROR: " + msg[:300])
 
 
 def pip_update(force=False):
