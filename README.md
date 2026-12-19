@@ -6,7 +6,7 @@ An iOS Shortcut that downloads a video (or only its audio) from YouTube, Instagr
 
 ## Options
 - **Video** — the best quality the Photos app can play (H.264/HEVC MP4). Saved straight to Photos.
-- **Audio Only** — M4A audio, handed to the share sheet (Photos can't hold audio).
+- **Audio** — M4A audio, handed to the share sheet (Photos can't hold audio).
 
 ## How it works
 - `build.py` generates the **Grab** shortcut (sign it once on a Mac: `shortcuts sign --mode anyone --input build/Grab-unsigned.shortcut --output Grab.shortcut`).
