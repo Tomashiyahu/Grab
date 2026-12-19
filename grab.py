@@ -101,10 +101,17 @@ def main():
         pip_update(force=True)
     importlib.invalidate_caches()
     try:
-        import yt_dlp
-        yt_dlp = importlib.reload(yt_dlp)
+        import site
+        for d in [site.getusersitepackages()] + list(getattr(site, "getsitepackages", lambda: [])()):
+            if d and os.path.isdir(d) and d not in sys.path:
+                site.addsitedir(d)
     except Exception:
-        return fail("Could not install yt-dlp. Check your internet, open a-Shell and run: pip install yt-dlp")
+        pass
+    importlib.invalidate_caches()
+    try:
+        import yt_dlp
+    except Exception:
+        return fail("The downloader was just installed. Please run Grab once more.")
 
     opts = {
         "outtmpl": os.path.join(OUT, "dl.%(ext)s"),
