@@ -16,9 +16,17 @@ STAMP = os.path.join(os.environ.get("HOME", BASE), "Documents", ".grab_last_upda
 
 
 def result(line):
+    """Save the result and hand it to the "Grab Save" shortcut."""
     os.makedirs(OUT, exist_ok=True)
+    line = line.replace("\n", " ").strip()
     with open(os.path.join(OUT, "path.txt"), "w", encoding="utf-8") as f:
-        f.write(line.replace("\n", " ").strip())
+        f.write(line)
+    url = ("shortcuts://run-shortcut?name=" + urllib.parse.quote("Grab Save") +
+           "&input=text&text=" + urllib.parse.quote(line, safe=""))
+    try:
+        subprocess.run("open " + url)
+    except Exception:
+        os.system("open '" + url + "'")
 
 
 def fail(msg):
@@ -71,6 +79,12 @@ def progress(d):
         print("\rDownloaded. Processing...        ")
 
 
+def is_apple_friendly(info):
+    codecs = [(f.get("vcodec") or "").lower() for f in (info.get("requested_formats") or [info])]
+    codecs = [c for c in codecs if c and c != "none"]
+    return bool(codecs) and all(c.startswith(("avc", "h264", "hvc", "hev", "h265")) for c in codecs)
+
+
 def safe_name(title):
     t = re.sub(r'[\\/:*?"<>|\n\r\t]+', " ", title or "video").strip(" .")
     t = re.sub(r"\s+", " ", t)
@@ -79,9 +93,10 @@ def safe_name(title):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    import shutil
     for old in glob.glob(os.path.join(OUT, "*")):
         try:
-            os.remove(old)
+            shutil.rmtree(old) if os.path.isdir(old) else os.remove(old)
         except OSError:
             pass
 
@@ -158,11 +173,14 @@ def main():
     src = max(files, key=os.path.getsize)
     ext = os.path.splitext(src)[1]
     name = safe_name(info.get("title"))
-    final = os.path.join(OUT, name + ext)
+    to_photos = (mode == "best" and ext == ".mp4" and is_apple_friendly(info))
+    dest = os.path.join(OUT, "photos" if to_photos else "files")
+    os.makedirs(dest, exist_ok=True)
+    final = os.path.join(dest, name + ext)
     os.replace(src, final)
 
     result(os.path.relpath(final, BASE))
-    print("Done! Returning to Shortcuts...")
+    print("Done! Saving...")
 
 
 try:
