@@ -7,7 +7,7 @@ Writes grab/path.txt with ONE line:
   the downloaded file's path (relative to a-Shell's Shortcuts folder), or
   "ERROR: <message>" -- the shortcut's Get File step then shows it as an error.
 """
-import base64, glob, os, re, subprocess, sys, time, traceback, importlib
+import base64, glob, os, re, subprocess, sys, time, traceback, importlib, urllib.parse
 
 BASE = os.getcwd()
 OUT = os.path.join(BASE, "grab")
@@ -46,6 +46,23 @@ def pip_update(force=False):
         pass
 
 
+def decode_link(raw):
+    """Accept the link as Base64, URL-encoded, or plain text."""
+    raw = raw.strip().strip('"').strip("'")
+    if raw.lower().startswith(("http://", "https://")):
+        return raw
+    if "%3a" in raw.lower():
+        return urllib.parse.unquote(raw).strip()
+    try:
+        txt = base64.b64decode(raw + "=" * (-len(raw) % 4)).decode("utf-8").strip()
+        if txt.lower().startswith(("http://", "https://")):
+            return txt
+    except Exception:
+        pass
+    found = re.search(r"https?://\S+", urllib.parse.unquote(raw))
+    return found.group(0) if found else raw
+
+
 def progress(d):
     if d.get("status") == "downloading":
         p = (d.get("_percent_str") or "").strip()
@@ -72,10 +89,7 @@ def main():
         return fail("No link was received. Share a video link to Grab, or copy one first.")
     choice = sys.argv[1].lower()
     mode = "audio" if "audio" in choice else ("max" if "max" in choice else "best")
-    try:
-        url = base64.b64decode(sys.argv[2]).decode("utf-8").strip()
-    except Exception:
-        return fail("The shared link could not be read.")
+    url = decode_link(" ".join(sys.argv[2:]))
     if not url.lower().startswith(("http://", "https://")):
         return fail("That is not a web link: " + url[:120])
 
