@@ -106,6 +106,12 @@ def main():
     choice = sys.argv[1].lower()
     mode = "audio" if "audio" in choice else ("max" if "max" in choice else "best")
     url = decode_link(" ".join(sys.argv[2:]))
+    try:
+        os.makedirs(OUT, exist_ok=True)
+        with open(os.path.join(OUT, "source.txt"), "w") as f:
+            f.write(url)
+    except OSError:
+        pass
     if not url.lower().startswith(("http://", "https://")):
         return fail("No link was received. Share a video to Grab, or copy its link first. (" + url[:80] + ")")
 
@@ -173,11 +179,12 @@ def main():
         return fail("The download finished but no file was created.")
     src = max(files, key=os.path.getsize)
     ext = os.path.splitext(src)[1]
-    name = safe_name(info.get("title"))
+    # Plain ASCII names: Shortcuts' Get File is unreliable with emoji/Hebrew/symbols.
+    name = re.sub(r"[^A-Za-z0-9 _-]+", "", safe_name(info.get("title"))).strip()[:60] or "Grab"
     to_photos = (mode == "best" and ext == ".mp4" and is_apple_friendly(info))
     dest = os.path.join(OUT, "photos" if to_photos else "files")
     os.makedirs(dest, exist_ok=True)
-    final = os.path.join(dest, name + ext)
+    final = os.path.join(dest, ("video" if to_photos else name) + ext)
     os.replace(src, final)
 
     result(os.path.relpath(final, BASE))

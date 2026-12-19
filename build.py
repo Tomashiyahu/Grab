@@ -32,6 +32,12 @@ def notify(body):
     return A("is.workflow.actions.notification", {"WFNotificationActionTitle": "Grab",
         "WFNotificationActionBody": body, "WFNotificationActionSound": True})
 EXIT = A("is.workflow.actions.exit", {})
+def back_to_source():
+    """Read the original link and open it, which returns to the same post in its app."""
+    uid = u()
+    return [A("AsheKube.app.a-Shell.ExecuteCommandIntent", {"UUID": uid, "ShowWhenRun": False, "keepGoing": True,
+                "openWindow": "close", "command": "cat grab/source.txt"}),
+            A("is.workflow.actions.openurl", {"WFInput": att(out(uid, "output")), "ShowWhenRun": False})]
 
 G = {k: u() for k in "photos files err".split()}
 I = {k: u() for k in "fp ff link first b64 dict choose mode cmd".split()}
@@ -51,12 +57,14 @@ acts = [
  get_file(I["fp"]),
  A("is.workflow.actions.savetocameraroll", {"WFInput": att(out(I["fp"], "File"))}),
  notify("\u2705 Saved to Photos"),
+ *back_to_source(),
  EXIT,
  end(G["photos"]),
  if_contains(G["files"], "grab/files/"),
  get_file(I["ff"]),
  A("is.workflow.actions.documentpicker.save", {"WFInput": att(out(I["ff"], "File")), "WFAskWhereToSave": True}),
  notify("\u2705 Saved"),
+ *back_to_source(),
  EXIT,
  end(G["files"]),
  if_contains(G["err"], "GRAB-ERROR"),
