@@ -42,9 +42,8 @@ def back_to_source():
 
 G = {k: u() for k in "photos files err".split()}
 I = {k: u() for k in "fp ff link first b64 dict choose mode cmd".split()}
-MENU = [("\U0001F3AC Video \u2014 Best Quality", "best"),
-        ("\U0001F3B5 Audio Only", "audio"),
-        ("\U0001F5A5\uFE0F Video \u2014 Max Resolution (4K)", "max")]
+MENU = [("\U0001F3AC Video", "best"),
+        ("\U0001F3B5 Audio Only", "audio")]
 CMD_URL = "https://raw.githubusercontent.com/Tomashiyahu/Grab/main/grab.py"
 
 acts = [

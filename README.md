@@ -5,9 +5,8 @@ An iOS Shortcut that downloads a video (or only its audio) from YouTube, Instagr
 `grab.py` is downloaded fresh on every run, so fixes pushed here reach the shortcut automatically. yt-dlp itself updates once a day.
 
 ## Options
-- **Video - Best Quality** — highest quality that iPhone Photos can play (H.264/HEVC MP4).
-- **Audio Only** — M4A audio.
-- **Video - Max Resolution** — the absolute best stream, up to 4K (may be VP9/AV1; save it to Files).
+- **Video** — the best quality the Photos app can play (H.264/HEVC MP4). Saved straight to Photos.
+- **Audio Only** — M4A audio, handed to the share sheet (Photos can't hold audio).
 
 ## How it works
 - `build.py` generates the **Grab** shortcut (sign it once on a Mac: `shortcuts sign --mode anyone --input build/Grab-unsigned.shortcut --output Grab.shortcut`).

@@ -2,7 +2,7 @@
 
 argv: <choice> <base64 url>
   choice = the menu item picked in the shortcut (anything containing
-  "audio" -> audio only, "max" -> max resolution, otherwise best quality)
+  "audio" -> audio only, otherwise the best video the Photos app can play)
 Writes grab/path.txt with ONE line:
   the downloaded file's path (relative to a-Shell's Shortcuts folder), or
   "ERROR: <message>" -- the shortcut's Get File step then shows it as an error.
@@ -105,7 +105,7 @@ def main():
     if len(sys.argv) < 3:
         return fail("No link was received. Share a video link to Grab, or copy one first.")
     choice = sys.argv[1].lower()
-    mode = "audio" if "audio" in choice else ("max" if "max" in choice else "best")
+    mode = "audio" if "audio" in choice else "best"
     url = decode_link(" ".join(sys.argv[2:]))
     try:
         os.makedirs(OUT, exist_ok=True)
@@ -153,15 +153,12 @@ def main():
     if mode == "audio":
         opts["format"] = "bestaudio[acodec^=mp4a]/bestaudio/best"
         opts["postprocessors"] = [{"key": "FFmpegExtractAudio", "preferredcodec": "m4a"}]
-    elif mode == "max":
-        opts["format"] = "bv*+ba[acodec^=mp4a]/bv*+ba/b"
-        opts["merge_output_format"] = "mp4"
     else:  # best quality that the Photos app can play
         opts["format"] = ("bv*" + apple + "+ba[acodec^=mp4a]/bv*" + apple + "+ba/b" + apple +
-                          "/bv*+ba[acodec^=mp4a]/bv*+ba/b")
+                          "/b[ext=mp4]/bv*+ba[acodec^=mp4a]/bv*+ba/b")
         opts["merge_output_format"] = "mp4"
 
-    print("Grab: " + {"audio": "audio only", "max": "max resolution video"}.get(mode, "best quality video"))
+    print("Grab: " + ("audio only" if mode == "audio" else "best quality video"))
     try:
         with yt_dlp.YoutubeDL(opts) as y:
             info = y.extract_info(url, download=True)
@@ -182,7 +179,7 @@ def main():
     ext = os.path.splitext(src)[1]
     # Plain ASCII names: Shortcuts' Get File is unreliable with emoji/Hebrew/symbols.
     name = re.sub(r"[^A-Za-z0-9 _-]+", "", safe_name(info.get("title"))).strip()[:60] or "Grab"
-    to_photos = (mode == "best" and ext == ".mp4" and is_apple_friendly(info))
+    to_photos = (mode != "audio")  # every video goes to Photos; audio goes to the share sheet
     dest = os.path.join(OUT, "photos" if to_photos else "files")
     os.makedirs(dest, exist_ok=True)
     final = os.path.join(dest, ("video" if to_photos else name) + ext)
