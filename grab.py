@@ -1,10 +1,11 @@
 """Grab -- runs inside a-Shell, launched by the "Grab" iOS Shortcut.
 
-argv: <mode> <base64 url>   mode = best | max | audio
-Writes grab/result.txt with three lines:
-  OK | ERROR
-  photos | files | (error message)
-  relative path of the downloaded file (from the a-Shell Shortcuts folder)
+argv: <choice> <base64 url>
+  choice = the menu item picked in the shortcut (anything containing
+  "audio" -> audio only, "max" -> max resolution, otherwise best quality)
+Writes grab/path.txt with ONE line:
+  the downloaded file's path (relative to a-Shell's Shortcuts folder), or
+  "ERROR: <message>" -- the shortcut's Get File step then shows it as an error.
 """
 import base64, glob, os, re, subprocess, sys, time, traceback, importlib
 
@@ -12,17 +13,17 @@ BASE = os.getcwd()
 OUT = os.path.join(BASE, "grab")
 PKGS = "yt-dlp yt-dlp-ejs yt-dlp-apple-webkit-jsi"
 STAMP = os.path.join(os.environ.get("HOME", BASE), "Documents", ".grab_last_update")
-APPLE_VIDEO = ("avc", "h264", "hvc", "hev", "h265")
 
 
-def result(*lines):
+def result(line):
     os.makedirs(OUT, exist_ok=True)
-    with open(os.path.join(OUT, "result.txt"), "w", encoding="utf-8") as f:
-        f.write("\n".join(lines) + "\n")
+    with open(os.path.join(OUT, "path.txt"), "w", encoding="utf-8") as f:
+        f.write(line.replace("\n", " ").strip())
 
 
 def fail(msg):
-    result("ERROR", msg.replace("\n", " ")[:600])
+    print("\nERROR: " + msg)
+    result("ERROR: " + msg[:300])
 
 
 def pip_update(force=False):
@@ -33,7 +34,11 @@ def pip_update(force=False):
     if not force and time.time() - last < 24 * 3600:
         return
     print("Updating downloader (once a day)...")
-    subprocess.run("pip install -U -q --disable-pip-version-check " + PKGS)
+    cmd = "pip install -U -q --disable-pip-version-check " + PKGS
+    try:
+        subprocess.run(cmd)  # a-Shell runs a command string directly
+    except Exception:
+        os.system(cmd)
     try:
         os.makedirs(os.path.dirname(STAMP), exist_ok=True)
         open(STAMP, "w").close()
@@ -55,27 +60,18 @@ def safe_name(title):
     return (t or "video")[:80]
 
 
-def is_apple_friendly(info):
-    codecs = []
-    for f in info.get("requested_formats") or [info]:
-        v = (f.get("vcodec") or "").lower()
-        if v and v != "none":
-            codecs.append(v)
-    return bool(codecs) and all(c.startswith(APPLE_VIDEO) for c in codecs)
-
-
 def main():
     os.makedirs(OUT, exist_ok=True)
     for old in glob.glob(os.path.join(OUT, "*")):
-        if not old.endswith("grab.py"):
-            try:
-                os.remove(old)
-            except OSError:
-                pass
+        try:
+            os.remove(old)
+        except OSError:
+            pass
 
     if len(sys.argv) < 3:
         return fail("No link was received. Share a video link to Grab, or copy one first.")
-    mode = sys.argv[1]
+    choice = sys.argv[1].lower()
+    mode = "audio" if "audio" in choice else ("max" if "max" in choice else "best")
     try:
         url = base64.b64decode(sys.argv[2]).decode("utf-8").strip()
     except Exception:
@@ -144,11 +140,7 @@ def main():
     final = os.path.join(OUT, name + ext)
     os.replace(src, final)
 
-    if mode == "audio" or mode == "max":
-        kind = "files"
-    else:
-        kind = "photos" if (is_apple_friendly(info) and ext == ".mp4") else "files"
-    result("OK", kind, os.path.relpath(final, BASE))
+    result(os.path.relpath(final, BASE))
     print("Done! Returning to Shortcuts...")
 
 
